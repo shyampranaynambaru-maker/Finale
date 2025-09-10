@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Smart City Dashboard — Professional</title>
+
+<!-- Styles: Blue/Green sustainable theme, glassmorphism, animations -->
+<style>
+  :root{
+    --bg1: #071627;
+    --bg2: #0e2a3a;
+    --card: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.03);
+    --accent: #1DB7FF;      /* blue */
+    --accent-2: #35D07E;    /* green */
+    --muted: rgba(200,240,230,0.16);
+    --glass-border: rgba(29,183,255,0.08);
+    --text: #dfffea;
+  }
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{
+    background: linear-gradient(180deg,var(--bg1), var(--bg2));
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    overflow-y:auto;
+  }
+
+  /* Particle canvas background */
+  #particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  /* wrapper */
+  .wrap{position:relative;z-index:1;max-width:1200px;margin:28px auto;padding:18px;}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg, rgba(29,183,255,0.10), rgba(53,208,126,0.06));
+    display:flex;align-items:center;justify-content:center;border:1px solid var(--glass-border);
+    box-shadow:0 6px 30px rgba(13,45,60,0.6), inset 0 0 18px rgba(29,183,255,0.03);
+  }
+  .logo strong{color:var(--accent);font-size:20px}
+  h1{font-size:20px;margin:0;color:var(--accent);letter-spacing:0.2px}
+  .subtitle{font-size:12px;color:rgba(200,245,230,0.7)}
+
+  /* controls */
+  .controls{display:flex;gap:12px;align-items:center}
+  .segmented{display:flex;border-radius:10px;padding:4px;background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.008)); border:1px solid rgba(29,183,255,0.04)}
+  .segmented button{background:transparent;border:0;color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;opacity:0.95;transition:all .16s}
+  .segmented button.active{background:linear-gradient(90deg, rgba(29,183,255,0.10), rgba(53,208,126,0.06)); box-shadow:0 8px 30px rgba(29,183,255,0.04); transform:translateY(-2px)}
+  .zone-select{padding:8px 10px;background:transparent;border:1px solid rgba(200,255,230,0.06);color:var(--text);border-radius:8px;outline:none}
+  .btn{padding:8px 12px;border-radius:8px;border:1px solid rgba(29,183,255,0.06);background:transparent;color:var(--text);cursor:pointer;font-weight:600}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(29,183,255,0.03)}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:16px;border-radius:12px;border:1px solid var(--glass-border);backdrop-filter:blur(8px);box-shadow:0 8px 40px rgba(6,18,25,0.6); position:relative;overflow:hidden;transition:transform .28s,box-shadow .28s,opacity .28s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 60px rgba(6,18,25,0.8)}
+  .neon-line{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0.06}
+  .badge{display:inline-block;padding:6px 8px;border-radius:8px;background:linear-gradient(90deg, rgba(29,183,255,0.06), rgba(53,208,126,0.04));border:1px solid rgba(29,183,255,0.06);color:var(--accent);font-weight:700;font-size:12px}
+  .muted{color:rgba(200,255,230,0.8);font-size:13px}
+
+  /* size helpers */
+  .col-4{grid-column:span 4}
+  .col-8{grid-column:span 8}
+  .col-12{grid-column:span 12}
+
+  /* header inside card */
+  .card h3{margin:0;color:var(--accent);display:flex;justify-content:space-between;align-items:center;font-size:14px}
+  .stat{display:flex;align-items:center;gap:12px;margin-top:10px}
+  .num{font-size:20px;font-weight:800;color:#f8fff8}
+  .label{font-size:12px;color:rgba(200,255,230,0.75)}
+
+  /* small chart container */
+  .small-chart{height:110px;margin-top:12px}
+  .large-chart{height:340px;margin-top:12px}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th,td{padding:8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.02)}
+  th{color:var(--accent);font-weight:700}
+  td{color:rgba(220,255,220,0.9)}
+
+  /* progress bars */
+  .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.02)}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%;transition:width 900ms ease}
+
+  /* footer */
+  footer{text-align:center;margin-top:18px;color:rgba(180,230,200,0.7);font-size:13px}
+
+  /* responsive */
+  @media (max-width:980px){
+    .col-4,.col-8,.col-12{grid-column:span 12}
+    header{flex-direction:column;align-items:flex-start;gap:10px}
+    .controls{width:100%;justify-content:space-between}
+  }
+
+  /* animations on arrival */
+  .loaded .card{opacity:0; transform:translateY(10px) scale(.998)}
+  .loaded .card.show{opacity:1; transform:none}
+</style>
+</head>
+<body>
+
+<!-- particles -->
+<canvas id="particles"></canvas>
+
+<div class="wrap loaded" id="app">
+  <header>
+    <div class="brand">
+      <div class="logo"><strong>SC</strong></div>
+      <div>
+        <h1>Smart City Ops Dashboard</h1>
+        <div class="subtitle">Live-like simulation • Traffic • Air • Energy • Water • Services</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="tablist" aria-label="Section select">
+        <button class="active" data-view="all">All</button>
+        <button data-view="traffic">Traffic</button>
+        <button data-view="pollution">Pollution</button>
+        <button data-view="energy">Energy</button>
+        <button data-view="water">Water</button>
+      </div>
+
+      <select class="zone-select" id="zoneSelect" title="Select zone">
+        <option value="all">All Zones</option>
+        <option value="downtown">Downtown</option>
+        <option value="uptown">Uptown</option>
+        <option value="industrial">Industrial</option>
+        <option value="residential">Residential</option>
+        <option value="suburbs">Suburbs</option>
+      </select>
+
+      <button class="btn" id="refreshBtn" title="Refresh simulated data">Refresh</button>
+    </div>
+  </header>
+
+  <section class="grid" id="grid">
+    <!-- Traffic KPI -->
+    <div class="card col-4" id="cardTraffic">
+      <div class="neon-line"></div>
+      <h3>Traffic Flow <span class="badge" id="trafficZoneBadge">All</span></h3>
+      <div class="stat">
+        <div><div class="num" id="trafficNow">—</div><div class="label">vehicles / hr</div></div>
+        <div style="margin-left:auto;text-align:right"><div class="num" id="speedNow">—</div><div class="label">avg speed (km/h)</div></div>
+      </div>
+      <div class="small-chart"><canvas id="chartTrafficMini"></canvas></div>
+      <div style="margin-top:10px"><div class="label">Peak congestion</div>
+        <div class="progress" aria-hidden><i id="trafficProg"></i></div>
+      </div>
+    </div>
+
+    <!-- Pollution KPI -->
+    <div class="card col-4" id="cardPollution">
+      <h3>Air & Noise <span class="badge" id="pollZoneBadge">All</span></h3>
+      <div class="stat">
+        <div><div class="num" id="aqiNow">—</div><div class="label">AQI (current)</div></div>
+        <div style="margin-left:auto;text-align:right"><div class="num" id="pmNow">—</div><div class="label">PM2.5 µg/m³</div></div>
+      </div>
+      <div class="small-chart"><canvas id="chartPollutionMini"></canvas></div>
+      <div style="margin-top:10px"><div class="label">Pollution index</div>
+        <div class="progress"><i id="pollProg"></i></div>
+      </div>
+    </div>
+
+    <!-- Energy KPI -->
+    <div class="card col-4" id="cardEnergy">
+      <h3>Energy Load <span class="badge" id="energyZoneBadge">All</span></h3>
+      <div class="stat">
+        <div><div class="num" id="energyNow">—</div><div class="label">kW (current)</div></div>
+        <div style="margin-left:auto;text-align:right"><div class="num" id="solarNow">—</div><div class="label">solar %</div></div>
+      </div>
+      <div class="small-chart"><canvas id="chartEnergyMini"></canvas></div>
+      <div style="margin-top:10px"><div class="label">Renewable share</div>
+        <div class="progress"><i id="energyProg"></i></div>
+      </div>
+    </div>
+
+    <!-- Main mixed chart -->
+    <div class="card col-8" id="cardMain">
+      <h3 id="mainTitle">Overview — All Zones</h3>
+      <div class="muted">Hourly trends • mixed visualization</div>
+      <div class="large-chart"><canvas id="mainChart"></canvas></div>
+
+      <table aria-label="zone summary">
+        <thead><tr><th>Zone</th><th>Traffic</th><th>AQI</th><th>Energy (kW)</th><th>Water L/s</th></tr></thead>
+        <tbody id="zoneTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Incidents -->
+    <div class="card col-4" id="cardIncidents">
+      <h3>Recent Incidents</h3>
+      <div class="muted">Last 24 hrs</div>
+      <table><thead><tr><th>Time</th><th>Zone</th><th>Type</th></tr></thead><tbody id="incTable"></tbody></table>
+    </div>
+
+    <!-- Pollutant Radar -->
+    <div class="card col-4" id="cardPollutRadar">
+      <h3>Pollutant Profile</h3>
+      <div class="muted">Air, Noise, Water impact</div>
+      <div class="small-chart"><canvas id="radarPollutants"></canvas></div>
+    </div>
+
+    <!-- Energy share -->
+    <div class="card col-4" id="cardEnergyShare">
+      <h3>Energy Mix</h3>
+      <div class="muted">Grid • Solar • Wind • Hydro</div>
+      <div class="small-chart"><canvas id="donutEnergy"></canvas></div>
+      <div style="margin-top:8px" id="energyLegend"></div>
+    </div>
+
+    <!-- Water usage -->
+    <div class="card col-4" id="cardWater">
+      <h3>Water Usage</h3>
+      <div class="muted">Residential • Industrial • Commercial</div>
+      <div class="small-chart"><canvas id="barWater"></canvas></div>
+    </div>
+
+    <!-- Emergency services -->
+    <div class="card col-8" id="cardServices">
+      <h3>Emergency Services</h3>
+      <div class="muted">Response time & availability</div>
+      <table><thead><tr><th>Service</th><th>Avg Response</th><th>Availability</th></tr></thead>
+      <tbody id="servicesTable"></tbody></table>
+    </div>
+
+    <!-- Transport (progress bars) -->
+    <div class="card col-4" id="cardTransport">
+      <h3>Public Transport</h3>
+      <div class="muted">Occupancy rates</div>
+      <table style="margin-top:10px"><tbody id="transportTable"></tbody></table>
+    </div>
+  </section>
+
+  <footer>Smart City Dashboard • simulated data — great for PPT demos</footer>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- Scripts: data gen, charts, UI wiring -->
+<script>
+/* ---------------------------
+   PARTICLES (soft network look)
+   --------------------------- */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = innerWidth, H = canvas.height = innerHeight;
+window.addEventListener('resize', ()=>{ W=canvas.width=innerWidth; H=canvas.height=innerHeight; initParticles(); });
+
+let particles = [];
+function initParticles(n=90){
+  particles = [];
+  for(let i=0;i<n;i++){
+    particles.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      vx: (Math.random()-0.5)*0.25,
+      vy: (Math.random()-0.5)*0.25,
+      r: Math.random()*1.6+0.6
+    });
+  }
+}
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<particles.length;i++){
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    if(p.x<0||p.x>W) p.vx *= -1;
+    if(p.y<0||p.y>H) p.vy *= -1;
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(29,183,255,0.9)';
+    ctx.shadowColor = '#1DB7FF'; ctx.shadowBlur = 6;
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  }
+  // connect
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const a = particles[i], b = particles[j];
+      const dx = a.x-b.x, dy = a.y-b.y; const d = Math.hypot(dx,dy);
+      if(d<120){
+        ctx.beginPath(); ctx.strokeStyle = rgba(29,183,255,${0.08*(1-d/120)}); ctx.lineWidth = 1; ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+initParticles(); drawParticles();
+
+/* ---------------------------
+   SIMULATED CITY DATA
+   --------------------------- */
+const ZONES = ['downtown','uptown','industrial','residential','suburbs'];
+const ZLABEL = {downtown:'Downtown', uptown:'Uptown', industrial:'Industrial', residential:'Residential', suburbs:'Suburbs'};
+
+function rand(min,max){ return Math.round(min + Math.random()*(max-min)); }
+
+function snapshot(zone){
+  // realistic-ish numbers vary by zone
+  const base = {
+    downtown: {traffic:[600,1600], speed:[18,36], aqi:[50,130], pm:[8,50], energy:[500,1800], solarPct:[5,22], water:[100,420]},
+    uptown: {traffic:[200,700], speed:[28,50], aqi:[20,80], pm:[4,35], energy:[200,900], solarPct:[8,28], water:[80,300]},
+    industrial: {traffic:[400,900], speed:[25,45], aqi:[80,220], pm:[20,100], energy:[1200,2600], solarPct:[3,12], water:[200,520]},
+    residential: {traffic:[150,450], speed:[30,60], aqi:[15,60], pm:[2,30], energy:[150,700], solarPct:[12,45], water:[60,220]},
+    suburbs: {traffic:[80,320], speed:[35,65], aqi:[10,50], pm:[1,25], energy:[140,600], solarPct:[18,60], water:[40,200]}
+  };
+  const s = base[zone];
+  return {
+    traffic: rand(s.traffic[0], s.traffic[1]),
+    speed: rand(s.speed[0], s.speed[1]),
+    aqi: rand(s.aqi[0], s.aqi[1]),
+    pm: rand(s.pm[0], s.pm[1]),
+    energy: rand(s.energy[0], s.energy[1]),
+    solarPct: rand(s.solarPct[0], s.solarPct[1]),
+    water: rand(s.water[0], s.water[1])
+  };
+}
+
+/* time-series city structure (24 hourly snapshots) */
+function generateCity(){
+  const city = { hours:[], zones: {} };
+  ZONES.forEach(z=> city.zones[z]=[]);
+  for(let h=0; h<24; h++){
+    city.hours.push((h)+':00');
+    ZONES.forEach(z => city.zones[z].push(snapshot(z)));
+  }
+  return city;
+}
+let CITY = generateCity();
+
+/* ---------------------------
+   UI: Helpers and wiring
+   --------------------------- */
+const zoneSelect = document.getElementById('zoneSelect');
+const segButtons = document.querySelectorAll('.segmented button');
+const refreshBtn = document.getElementById('refreshBtn');
+
+let currentZone = 'all';
+let currentView = 'all';
+
+zoneSelect.addEventListener('change', ()=> {
+  currentZone = zoneSelect.value;
+  refreshAll();
+});
+segButtons.forEach(b=>{
+  b.addEventListener('click', ()=> {
+    segButtons.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    currentView = b.dataset.view;
+    highlightView(currentView);
+    refreshAll();
+  });
+});
+
+refreshBtn.addEventListener('click', ()=> {
+  // regenerate simulated dataset and animate update
+  CITY = generateCity();
+  refreshAll(true);
+});
+
+/* view highlight: show/hide cards depending on view */
+function highlightView(view){
+  // show all for 'all'; otherwise emphasize related cards (we'll just slightly dim unrelated)
+  const allCards = document.querySelectorAll('.card');
+  allCards.forEach(c => c.style.opacity = (view==='all' ? '1' : '0.42'));
+  if(view==='traffic'){ document.getElementById('cardTraffic').style.opacity = '1'; document.getElementById('cardIncidents').style.opacity='1'; document.getElementById('cardMain').style.opacity='1'; }
+  if(view==='pollution'){ document.getElementById('cardPollution').style.opacity = '1'; document.getElementById('cardPollutRadar').style.opacity='1'; document.getElementById('cardMain').style.opacity='1'; }
+  if(view==='energy'){ document.getElementById('cardEnergy').style.opacity = '1'; document.getElementById('cardEnergyShare').style.opacity='1'; document.getElementById('cardMain').style.opacity='1'; }
+  if(view==='water'){ document.getElementById('cardWater').style.opacity = '1'; document.getElementById('cardMain').style.opacity='1'; }
+  if(view==='all'){ document.querySelectorAll('.card').forEach(c=>c.style.opacity='1'); }
+}
+
+/* ---------------------------
+   Create Charts (Chart.js)
+   --------------------------- */
+
+/* mini charts */
+const miniTrafficCtx = document.getElementById('chartTrafficMini').getContext('2d');
+const miniTraffic = new Chart(miniTrafficCtx, { type:'line',
+  data:{ labels:CITY.hours, datasets:[{ label:'traffic', data:CITY.zones['downtown'].map(s=>s.traffic), borderColor:'rgba(29,183,255,0.95)', backgroundColor:'rgba(29,183,255,0.06)', tension:0.3, pointRadius:0, borderWidth:2 }]},
+  options:{ responsive:true, plugins:{legend:{display:false}}, scales:{x:{display:false}, y:{display:false}}, maintainAspectRatio:false }
+});
+
+const miniPollCtx = document.getElementById('chartPollutionMini').getContext('2d');
+const miniPoll = new Chart(miniPollCtx, { type:'line',
+  data:{ labels:CITY.hours, datasets:[{ data:CITY.zones['industrial'].map(s=>s.aqi), borderColor:'rgba(255,140,0,0.95)', backgroundColor:'rgba(255,140,0,0.06)', pointRadius:0, borderWidth:2 }]},
+  options:{ responsive:true, plugins:{legend:{display:false}}, scales:{x:{display:false}, y:{display:false}}, maintainAspectRatio:false }
+});
+
+const miniEnergyCtx = document.getElementById('chartEnergyMini').getContext('2d');
+const miniEnergy = new Chart(miniEnergyCtx, { type:'line',
+  data:{ labels:CITY.hours, datasets:[{ data:CITY.zones['suburbs'].map(s=>s.energy), borderColor:'rgba(53,208,126,0.95)', backgroundColor:'rgba(53,208,126,0.06)', pointRadius:0, borderWidth:2 }]},
+  options:{ responsive:true, plugins:{legend:{display:false}}, scales:{x:{display:false}, y:{display:false}}, maintainAspectRatio:false }
+});
+
+/* main mixed chart */
+const mainCtx = document.getElementById('mainChart').getContext('2d');
+function makeMainChart(initialZone = 'downtown'){
+  const g = mainCtx.createLinearGradient(0,0,0,360);
+  g.addColorStop(0,'rgba(29,183,255,0.6)'); g.addColorStop(1,'rgba(53,208,126,0.12)');
+  return new Chart(mainCtx, {
+    type:'bar',
+    data:{
+      labels: CITY.hours,
+      datasets: [
+        { type:'bar', label:'Traffic (veh/hr)', data:CITY.zones[initialZone].map(s=>s.traffic), backgroundColor:g, borderColor:'rgba(29,183,255,1)', borderWidth:1, yAxisID:'y' },
+        { type:'line', label:'AQI', data:CITY.zones[initialZone].map(s=>s.aqi), borderColor:'rgba(255,140,0,0.95)', borderWidth:1.8, fill:true, backgroundColor:'rgba(255,140,0,0.06)', yAxisID:'y2', tension:0.28 },
+        { type:'line', label:'Avg Speed (km/h)', data:CITY.zones[initialZone].map(s=>s.speed), borderColor:'#ffffff', borderWidth:2, yAxisID:'y1', tension:0.22 }
+      ]
+    },
+    options:{
+      responsive:true,
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{color:'#cfeeca'}}},
+      scales:{
+        x:{ticks:{color:'#9fdca1'}},
+        y:{type:'linear', position:'left', title:{display:true,text:'Vehicles/hr',color:'#9fdca1'}, ticks:{color:'#cfeeca'}},
+        y1:{type:'linear', position:'right', grid:{drawOnChartArea:false}, title:{display:true,text:'Speed km/h',color:'#cfeeca'}, ticks:{color:'#cfeeca'}},
+        y2:{type:'linear', position:'right', grid:{drawOnChartArea:false}, title:{display:true,text:'AQI',color:'#cfeeca'}, ticks:{color:'#cfeeca'}, offset:true}
+      }
+    }
+  });
+}
+let mainChart = makeMainChart('downtown');
+
+/* pollutant radar */
+const radarCtx = document.getElementById('radarPollutants').getContext('2d');
+const radarChart = new Chart(radarCtx, {
+  type:'radar',
+  data:{ labels:['PM2.5','NO₂','O₃','Noise','WaterPollution'], datasets:[{label:'Index', data:[35,30,28,20,14], backgroundColor:'rgba(29,183,255,0.12)', borderColor:'rgba(29,183,255,0.9)', borderWidth:1.5}] },
+  options:{responsive:true, plugins:{legend:{display:false}}}
+});
+
+/* energy donut */
+const donutCtx = document.getElementById('donutEnergy').getContext('2d');
+const donutEnergy = new Chart(donutCtx, {
+  type:'doughnut',
+  data:{ labels:['Grid','Solar','Wind','Hydro'], datasets:[{data:[65,18,10,7], backgroundColor:['rgba(255,255,255,0.12)','rgba(29,183,255,0.9)','rgba(53,208,126,0.9)','rgba(0,200,255,0.75)']}] },
+  options:{responsive:true, plugins:{legend:{display:false}}}
+});
+
+/* water bar */
+const waterCtx = document.getElementById('barWater').getContext('2d');
+const waterBar = new Chart(waterCtx, {
+  type:'bar',
+  data:{ labels:['Residential','Industrial','Commercial'], datasets:[{label:'L/s', data:[120,340,210], backgroundColor:['rgba(29,183,255,0.6)','rgba(255,140,0,0.6)','rgba(53,208,126,0.6)']}] },
+  options:{responsive:true, plugins:{legend:{display:false}}}
+});
+
+/* services + transport will be DOM-only (tables & progress) */
+
+/* ---------------------------
+   RENDER / UPDATE FUNCTIONS
+   --------------------------- */
+
+function setKPIs(zoneKey = 'all'){
+  // if 'all', compute simple averages across zones latest snapshot
+  const idx = CITY.hours.length - 1;
+  const zones = (zoneKey === 'all') ? ZONES : [zoneKey];
+  let totalTraffic=0,totalSpeed=0,totalAQI=0,totalPM=0,totalEnergy=0,totalSolar=0, totalWater=0;
+  zones.forEach(z => {
+    const s = CITY.zones[z][idx];
+    totalTraffic += s.traffic; totalSpeed += s.speed; totalAQI += s.aqi; totalPM += s.pm25;
+    totalEnergy += s.energy; totalSolar += s.solarPct; totalWater += s.water;
+  });
+  const n = zones.length;
+  document.getElementById('trafficNow').innerText = Math.round(totalTraffic/n);
+  document.getElementById('speedNow').innerText = Math.round(totalSpeed/n) + ' km/h';
+  document.getElementById('aqiNow').innerText = Math.round(totalAQI/n);
+  document.getElementById('pmNow').innerText = Math.round(totalPM/n) + ' µg/m³';
+  document.getElementById('energyNow').innerText = Math.round(totalEnergy/n) + ' kW';
+  document.getElementById('solarNow').innerText = Math.round(totalSolar/n) + '%';
+  document.getElementById('trafficZoneBadge').innerText = (zoneKey==='all') ? 'All' : ZLABEL[zoneKey];
+  document.getElementById('pollZoneBadge').innerText = (zoneKey==='all') ? 'All' : ZLABEL[zoneKey];
+  document.getElementById('energyZoneBadge').innerText = (zoneKey==='all') ? 'All' : ZLABEL[zoneKey];
+
+  // progress bars: percent metrics
+  const peak = Math.min(100, Math.round((Math.random()*20) + (totalTraffic/n)/20)); // arbitrary
+  document.getElementById('trafficProg').style.width = peak + '%';
+  const pollIdx = Math.min(100, Math.round((totalAQI/n)/3));
+  document.getElementById('pollProg').style.width = pollIdx + '%';
+  const renew = Math.min(100, Math.round(totalSolar/n));
+  document.getElementById('energyProg').style.width = renew + '%';
+}
+
+function updateMiniCharts(zoneKey = 'downtown'){
+  const z = (zoneKey==='all') ? 'downtown' : zoneKey;
+  miniTraffic.data.datasets[0].data = CITY.zones[z].map(s=>s.traffic);
+  miniPoll.data.datasets[0].data = CITY.zones[z].map(s=>s.aqi);
+  miniEnergy.data.datasets[0].data = CITY.zones[z].map(s=>s.energy);
+  miniTraffic.update(); miniPoll.update(); miniEnergy.update();
+}
+
+function updateMainChart(zoneKey='downtown', view='all'){
+  const z = (zoneKey==='all') ? 'downtown' : zoneKey;
+  document.getElementById('mainTitle').innerText = (view==='all' ? 'Overview — ' : view.charAt(0).toUpperCase()+view.slice(1)+' — ') + ((zoneKey==='all')? 'All Zones' : ZLABEL[zoneKey]);
+  // choose different dataset config per view
+  if(view==='traffic'){
+    mainChart.data.datasets = [
+      { type:'bar', label:'Traffic', data:CITY.zones[z].map(s=>s.traffic), backgroundColor:createMainGradient(mainCtx,'rgba(29,183,255,0.8)','rgba(53,208,126,0.14)'), borderColor:'rgba(29,183,255,1)', yAxisID:'y' },
+      { type:'line', label:'Avg Speed', data:CITY.zones[z].map(s=>s.speed), borderColor:'#fff', borderWidth:2, yAxisID:'y1' }
+    ];
+  } else if(view==='pollution'){
+    mainChart.data.datasets = [
+      { type:'line', label:'AQI', data:CITY.zones[z].map(s=>s.aqi), borderColor:'rgba(255,140,0,0.95)', backgroundColor:'rgba(255,140,0,0.06)', fill:true, yAxisID:'y2' },
+      { type:'bar', label:'PM2.5', data:CITY.zones[z].map(s=>s.pm25), backgroundColor:'rgba(255,100,0,0.7)', yAxisID:'y' }
+    ];
+  } else if(view==='energy'){
+    mainChart.data.datasets = [
+      { type:'line', label:'Energy kW', data:CITY.zones[z].map(s=>s.energy), borderColor:'rgba(53,208,126,0.95)', backgroundColor:'rgba(53,208,126,0.06)', fill:true, yAxisID:'y' },
+      { type:'bar', label:'Solar %', data:CITY.zones[z].map(s=>s.solarPct), backgroundColor:'rgba(29,183,255,0.6)', yAxisID:'y1' }
+    ];
+  } else if(view==='water'){
+    mainChart.data.datasets = [
+      { type:'line', label:'Water L/s', data:CITY.zones[z].map(s=>s.water), borderColor:'rgba(0,180,255,0.95)', backgroundColor:'rgba(0,180,255,0.06)', fill:true, yAxisID:'y' }
+    ];
+  } else {
+    // overview
+    mainChart.data.datasets = [
+      { type:'bar', label:'Traffic', data:CITY.zones[z].map(s=>s.traffic), backgroundColor:createMainGradient(mainCtx,'rgba(29,183,255,0.8)','rgba(53,208,126,0.14)'), yAxisID:'y' },
+      { type:'line', label:'AQI', data:CITY.zones[z].map(s=>s.aqi), borderColor:'rgba(255,140,0,0.95)', backgroundColor:'rgba(255,140,0,0.06)', fill:true, yAxisID:'y2' },
+      { type:'line', label:'Speed', data:CITY.zones[z].map(s=>s.speed), borderColor:'#fff', yAxisID:'y1' }
+    ];
+  }
+  mainChart.update();
+}
+
+function createMainGradient(ctx,c1,c2){
+  const g = ctx.createLinearGradient(0,0,0,360);
+  g.addColorStop(0,c1); g.addColorStop(1,c2);
+  return g;
+}
+
+/* fill small DOM tables: zones summary, incidents, services, transport */
+function refreshZoneTable(zoneKey='all'){
+  const tbody = document.getElementById('zoneTable'); tbody.innerHTML='';
+  const zones = (zoneKey==='all') ? ZONES : [zoneKey];
+  zones.forEach(z=>{
+    const s = CITY.zones[z][CITY.hours.length-1];
+    const tr = document.createElement('tr');
+    tr.innerHTML = <td style="color:#e8fff0">${ZLABEL[z]}</td><td>${s.traffic}</td><td>${s.aqi}</td><td>${s.energy} kW</td><td>${s.water} L/s</td>;
+    tbody.appendChild(tr);
+  });
+}
+
+function refreshIncidents(){
+  const rows = document.getElementById('incTable'); rows.innerHTML='';
+  const types = ['Accident','Congestion','Roadwork','Closure'];
+  for(let i=0;i<6;i++){
+    const time = (8 + i) + ':45';
+    const zone = ZLABEL[ZONES[(i+1)%ZONES.length]];
+    const type = types[Math.floor(Math.random()*types.length)];
+    const tr = document.createElement('tr');
+    tr.innerHTML = <td style="color:#cfeec3">${time}</td><td>${zone}</td><td>${type}</td>;
+    rows.appendChild(tr);
+  }
+}
+
+function refreshPollutants(zoneKey='all'){
+  const idx = CITY.hours.length-1;
+  const z = (zoneKey==='all')? 'industrial' : zoneKey;
+  const v = CITY.zones[z][idx];
+  radarChart.data.datasets[0].data = [v.pm, rand(10,60), Math.round(v.aqi/4), rand(10,60), rand(5,40)]; // example mapping
+  radarChart.update();
+}
+
+function refreshEnergyDonut(zoneKey='all'){
+  const idx = CITY.hours.length-1;
+  const z = (zoneKey==='all')? 'suburbs' : zoneKey;
+  const v = CITY.zones[z][idx];
+  const solar = Math.max(5, Math.min(60, v.solarPct));
+  const grid = Math.max(10, 100 - solar - 10);
+  const wind = rand(2,15), hydro = Math.max(0, 100 - (grid + solar + wind));
+  donutEnergy.data.datasets[0].data = [grid, solar, wind, hydro];
+  donutEnergy.update();
+  // legend
+  document.getElementById('energyLegend').innerHTML = <div style="display:flex;gap:8px;font-size:13px;color:#cfeec3"><div style="width:12px;height:12px;background:rgba(255,255,255,0.12);border-radius:3px"></div><div>Grid ${grid}%</div><div style="width:12px;height:12px;background:rgba(29,183,255,0.9);border-radius:3px"></div><div>Solar ${solar}%</div></div>;
+}
+
+function refreshWaterChart(zoneKey='all'){
+  const idx = CITY.hours.length-1;
+  const z = (zoneKey==='all')? 'downtown' : zoneKey;
+  const s = CITY.zones[z][idx];
+  waterBar.data.datasets[0].data = [
+    Math.round(s.water * 0.6),   // res
+    Math.round(s.water * 1.2),   // ind
+    Math.round(s.water * 0.9)    // com
+  ];
+  waterBar.update();
+}
+
+function refreshServices(){
+  const tbody = document.getElementById('servicesTable'); tbody.innerHTML='';
+  const services = [
+    {name:'Police', resp: rand(5,12), avail: rand(85,98)},
+    {name:'Ambulance', resp: rand(4,10), avail: rand(80,98)},
+    {name:'Fire', resp: rand(6,14), avail: rand(78,95)},
+    {name:'Hospital', resp: rand(8,18), avail: rand(70,95)}
+  ];
+  services.forEach(s=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = <td style="color:#e6ffd9">${s.name}</td><td>${s.resp} min</td><td>${s.avail}%</td>;
+    tbody.appendChild(tr);
+  });
+}
+
+function refreshTransport(){
+  const tbody = document.getElementById('transportTable'); tbody.innerHTML='';
+  const lines = [
+    {name:'Metro', occ: rand(40,95)},
+    {name:'Bus', occ: rand(20,80)},
+    {name:'Tram', occ: rand(15,70)}
+  ];
+  lines.forEach(l=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = <td style="color:#e6ffd9">${l.name}</td><td><div class="progress" style="width:140px"><i style="width:${l.occ}%"></i></div></td><td>${l.occ}%</td>;
+    tbody.appendChild(tr);
+  });
+}
+
+/* top-level refresh that updates all visuals */
+function refreshAll(animate=false){
+  setKPIs(currentZone);
+  updateMiniCharts(currentZone);
+  updateMainChart(currentZone, currentView);
+  refreshZoneTable(currentZone);
+  refreshIncidents();
+  refreshPollutants(currentZone);
+  refreshEnergyDonut(currentZone);
+  refreshWaterChart(currentZone);
+  refreshServices();
+  refreshTransport();
+
+  // show cards with stagger
+  const cards = document.querySelectorAll('.card');
+  cards.forEach((c,i)=>{
+    c.classList.remove('show');
+    setTimeout(()=> c.classList.add('show'), 80 * i);
+  });
+}
+
+/* initial render */
+refreshAll();
+
+/* simulate periodic updates to make demo live (every 6s) */
+setInterval(()=>{
+  // update dataset by pushing new snapshot and trimming to 24
+  CITY.hours.push(((CITY.hours.length)%24)+':00');
+  ZONES.forEach(z=> CITY.zones[z].push(snapshot(z)));
+  if(CITY.hours.length>24){ CITY.hours.shift(); ZONES.forEach(z=> CITY.zones[z].shift()); }
+  refreshAll();
+}, 6000);
+
+/* helper */
+function rand(a,b){ return Math.round(a + Math.random()*(b-a)); }
+</script>
+</body>
+</html>
